@@ -258,7 +258,11 @@ import { Context } from "ember-launch-darkly";
 ```
 
 The `setupLaunchDarkly` test helper now automatically calls `context.destroy()`
-in `afterEach` and provides a `withInitStatus` helper:
+in `afterEach`. Import `withVariation` and `withInitStatus` directly to set flag
+values and simulate initialization states without a `this: LDTestContext`
+annotation or optional chaining. The context methods (`this.withVariation`,
+`this.withInitStatus`) remain available in v6, but are deprecated in favor of
+these imports:
 
 ```ts
 // my-component-test.gts
@@ -266,17 +270,20 @@ import { module, test } from "qunit";
 import { setupRenderingTest } from "ember-qunit";
 import { render } from "@ember/test-helpers";
 
-import { setupLaunchDarkly } from "ember-launch-darkly/test-support";
+import {
+  setupLaunchDarkly,
+  withVariation,
+  withInitStatus,
+} from "ember-launch-darkly/test-support";
 import { variation } from "ember-launch-darkly/helpers";
-
-import type { LDTestContext } from "ember-launch-darkly/test-support";
 
 module("Integration | Component | my-component", function (hooks) {
   setupRenderingTest(hooks);
   setupLaunchDarkly(hooks);
 
-  test("shows error banner when LD fails", async function (this: LDTestContext, assert) {
-    await this.withInitStatus?.("failed", new Error("timeout"));
+  test("shows error banner when LD fails", async function (assert) {
+    await withInitStatus("failed", new Error("timeout"));
+    await withVariation("show-error");
 
     await render(
       <template>
@@ -339,7 +346,9 @@ From `'ember-launch-darkly/test-support'`:
 | Export              | Kind     | Description                                                                  |
 | ------------------- | -------- | ---------------------------------------------------------------------------- |
 | `setupLaunchDarkly` | function | Test helper — sets up context, provides `withVariation` and `withInitStatus` |
-| `LDTestContext`     | type     | Type for test context with `withVariation` and `withInitStatus` methods      |
+| `withVariation`     | function | Set a flag value in the current test context and wait for Ember to settle    |
+| `withInitStatus`    | function | Simulate an initialization status and wait for Ember to settle               |
+| `LDTestContext`     | type     | Test context type with deprecated helper methods; prefer direct imports      |
 
 From `'ember-launch-darkly/helpers'`:
 

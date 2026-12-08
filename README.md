@@ -420,6 +420,16 @@ contentSecurityPolicy: {
 
 ## Test helpers
 
+Import `withVariation` and `withInitStatus` directly from
+`ember-launch-darkly/test-support` and call them after `setupLaunchDarkly` has
+initialized the test context. Both helpers wait for Ember to settle. Direct
+imports work in TypeScript tests without a `this: LDTestContext` annotation or
+optional chaining.
+
+The existing `this.withVariation` and `this.withInitStatus` methods and the
+`LDTestContext` type remain available for backwards compatibility. The context
+methods are deprecated in favor of the direct imports.
+
 ### Acceptance tests
 
 `setupLaunchDarkly` sets every flag in `localFlags` and `defaultFlags` to
@@ -429,14 +439,17 @@ contentSecurityPolicy: {
 import { module, test } from "qunit";
 import { visit, click } from "@ember/test-helpers";
 import { setupApplicationTest } from "ember-qunit";
-import { setupLaunchDarkly } from "ember-launch-darkly/test-support";
+import {
+  setupLaunchDarkly,
+  withVariation,
+} from "ember-launch-darkly/test-support";
 
 module("Acceptance | Pricing", function (hooks) {
   setupApplicationTest(hooks);
   setupLaunchDarkly(hooks);
 
   test("shows new pricing when flag is on", async function (assert) {
-    await this.withVariation("new-pricing-plan", "plan-a");
+    await withVariation("new-pricing-plan", "plan-a");
     await visit("/pricing");
 
     assert.dom(".price").hasText("£ 99");
@@ -452,17 +465,15 @@ import { module, test } from "qunit";
 import { setupRenderingTest } from "ember-qunit";
 import { render } from "@ember/test-helpers";
 
-import { setupLaunchDarkly } from "ember-launch-darkly/test-support";
+import { setupLaunchDarkly, withVariation } from "ember-launch-darkly/test-support";
 import { variation } from "ember-launch-darkly/helpers";
-
-import type { LDTestContext } from "ember-launch-darkly/test-support";
 
 module("Integration | Helper | variation", function (hooks) {
   setupRenderingTest(hooks);
   setupLaunchDarkly(hooks);
 
-  test("shows discount badge", async function (this: LDTestContext, assert) {
-    await this.withVariation?.("apply-discount", true);
+  test("shows discount badge", async function (assert) {
+    await withVariation("apply-discount", true);
 
     await render(
       <template>
@@ -482,8 +493,11 @@ module("Integration | Helper | variation", function (hooks) {
 Use `withInitStatus` to simulate degraded states:
 
 ```js
+import { withInitStatus } from "ember-launch-darkly/test-support";
+
+// Inside a module that calls setupLaunchDarkly(hooks):
 test("shows error banner when LD fails", async function (assert) {
-  await this.withInitStatus("failed", new Error("timeout"));
+  await withInitStatus("failed", new Error("timeout"));
 
   await render(hbs`<StatusBanner />`);
 

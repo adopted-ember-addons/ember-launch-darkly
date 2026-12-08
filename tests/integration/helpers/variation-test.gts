@@ -2,7 +2,11 @@ import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { render } from '@ember/test-helpers';
 
-import { setupLaunchDarkly } from 'ember-launch-darkly/test-support';
+import {
+  setupLaunchDarkly,
+  withVariation,
+  withInitStatus,
+} from 'ember-launch-darkly/test-support';
 import { variation } from 'ember-launch-darkly/helpers';
 import Context, { setCurrentContext } from 'ember-launch-darkly/-sdk/context';
 
@@ -12,7 +16,7 @@ module('Integration | Helper | variation', function (hooks) {
   setupRenderingTest(hooks);
   setupLaunchDarkly(hooks);
 
-  test('it returns a variation', async function (this: LDTestContext, assert) {
+  test('it returns a variation', async function (assert) {
     assert.expect(2);
 
     await render(
@@ -27,12 +31,12 @@ module('Integration | Helper | variation', function (hooks) {
 
     assert.dom('h1').hasText('BOO', 'Feature flag is disabled');
 
-    await this.withVariation?.('foo-bar');
+    await withVariation('foo-bar');
 
     assert.dom('h1').hasText('YAY', 'Feature flag is enabled');
   });
 
-  test('it returns the default value if variation is unknown', async function (this: LDTestContext, assert) {
+  test('it returns the default value if variation is unknown', async function (assert) {
     assert.expect(2);
 
     await render(
@@ -43,12 +47,12 @@ module('Integration | Helper | variation', function (hooks) {
 
     assert.dom('h1').hasText('bacon', 'Feature flag default value returned');
 
-    await this.withVariation?.('cheese', 'tomato');
+    await withVariation('cheese', 'tomato');
 
     assert.dom('h1').hasText('tomato', 'Feature flag value returned');
   });
 
-  test('it falls back to defaultFlags', async function (this: LDTestContext, assert) {
+  test('it falls back to defaultFlags', async function (assert) {
     setCurrentContext(new Context({ defaultFlags: { cheese: 'bacon' } }));
 
     await render(
@@ -61,8 +65,13 @@ module('Integration | Helper | variation', function (hooks) {
     assert.dom('h1').hasText('bacon', 'defaultFlags value returned');
     assert.dom('h2').hasText('brie', 'per-call default wins');
 
-    await this.withVariation?.('cheese', 'tomato');
+    await withVariation('cheese', 'tomato');
 
     assert.dom('h1').hasText('tomato', 'Feature flag value returned');
+  });
+
+  test('context methods are the exported helpers', function (this: LDTestContext, assert) {
+    assert.strictEqual(this.withVariation, withVariation);
+    assert.strictEqual(this.withInitStatus, withInitStatus);
   });
 });
