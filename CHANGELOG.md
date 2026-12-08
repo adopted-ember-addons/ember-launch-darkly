@@ -1,5 +1,16 @@
 # Changelog
 
+## Release (2026-12-08)
+
+* ember-launch-darkly 6.3.0 (minor)
+
+#### :rocket: Enhancement
+* `ember-launch-darkly`
+  * [#771](https://github.com/adopted-ember-addons/ember-launch-darkly/pull/771) allow `withVariation` and `withInitStatus` to be imported ([@fivetanley](https://github.com/fivetanley))
+
+#### Committers: 1
+- Stanley Stuart ([@fivetanley](https://github.com/fivetanley))
+
 ## Release (2026-11-13)
 
 * ember-launch-darkly 6.2.1 (patch)

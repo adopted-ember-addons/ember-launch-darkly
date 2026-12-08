@@ -1,18 +1,18 @@
 {
   "solution": {
     "ember-launch-darkly": {
-      "impact": "patch",
-      "oldVersion": "6.2.0",
-      "newVersion": "6.2.1",
+      "impact": "minor",
+      "oldVersion": "6.2.1",
+      "newVersion": "6.3.0",
       "tagName": "latest",
       "constraints": [
         {
-          "impact": "patch",
-          "reason": "Appears in changelog section :bug: Bug Fix"
+          "impact": "minor",
+          "reason": "Appears in changelog section :rocket: Enhancement"
         }
       ],
       "pkgJSONPath": "./package.json"
     }
   },
-  "description": "## Release (2026-11-13)\n\n* ember-launch-darkly 6.2.1 (patch)\n\n#### :bug: Bug Fix\n* `ember-launch-darkly`\n  * [#764](https://github.com/adopted-ember-addons/ember-launch-darkly/pull/764) Ignore persisted flags that can't be read ([@aklkv](https://github.com/aklkv))\n\n#### Committers: 1\n- Alexey Kulakov ([@aklkv](https://github.com/aklkv))\n"
+  "description": "## Release (2026-12-08)\n\n* ember-launch-darkly 6.3.0 (minor)\n\n#### :rocket: Enhancement\n* `ember-launch-darkly`\n  * [#771](https://github.com/adopted-ember-addons/ember-launch-darkly/pull/771) allow `withVariation` and `withInitStatus` to be imported ([@fivetanley](https://github.com/fivetanley))\n\n#### Committers: 1\n- Stanley Stuart ([@fivetanley](https://github.com/fivetanley))\n"
 }
